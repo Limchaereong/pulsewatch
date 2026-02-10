@@ -1,0 +1,99 @@
+spring:
+  application:
+    name: pulse-core
+  
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: pulse-stream-processor
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.pulsewatch.*"
+        spring.json.value.default.type: "com.pulsewatch.common.event.PulseEvent"
+      max-poll-records: 500
+      enable-auto-commit: true
+      auto-commit-interval: 5000
+      auto-offset-reset: earliest
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: 1
+      retries: 3
+      batch-size: 16384
+      linger-ms: 10
+      compression-type: snappy
+    listener:
+      ack-mode: record
+      missing-topics-fatal: false
+  
+  # Redis Configuration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+  
+  # Elasticsearch Configuration
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 10s
+    socket-timeout: 30s
+
+# Server Configuration
+server:
+  port: 8080
+
+# PulseWatch Configuration
+pulse:
+  processing:
+    # Window 설정
+    windows:
+      sliding-1m:
+        size: 60s
+        slide: 10s
+      sliding-5m:
+        size: 300s
+        slide: 60s
+      tumbling-1h:
+        size: 3600s
+    
+    # Pattern Detection 설정
+    patterns:
+      error-spike:
+        threshold: 2.0
+        min-error-rate: 0.01
+      latency-degradation:
+        threshold: 1.5
+        min-latency: 100
+      throughput-drop:
+        threshold: 0.5
+        min-throughput: 10
+    
+    # Baseline 계산 설정
+    baseline:
+      history-days: 7
+      min-samples: 100
+      outlier-threshold: 2.0
+
+# Logging
+logging:
+  level:
+    com.pulsewatch: DEBUG
+    org.springframework.kafka: INFO
+    org.apache.kafka: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Incident Management
+incident:
+  deduplication:
+    window-minutes: 30  # 같은 이슈는 30분 동안 하나로 관리
+  auto-resolve:
+    window-minutes: 10  # 10분 동안 재발하지 않으면 자동 해결
