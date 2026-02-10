@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: pulse-producer
+  
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: 1
+      retries: 3
+      batch-size: 16384
+      linger-ms: 10
+      compression-type: snappy
+      buffer-memory: 33554432
+
+# PulseWatch 설정
+pulse:
+  service-id: ${SERVICE_ID:demo-service}
+  node-id: ${HOSTNAME:localhost}
+
+# 로깅 설정
+logging:
+  level:
+    com.pulsewatch: INFO
+    org.springframework.kafka: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
