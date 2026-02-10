@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: user-service
+  
+  # H2 Database
+  datasource:
+    url: jdbc:h2:mem:userdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    defer-datasource-initialization: true
+  
+  # Kafka Configuration (from pulse-producer)
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: 1
+      retries: 3
+      batch-size: 16384
+      linger-ms: 10
+      compression-type: snappy
+
+# Server Configuration
+server:
+  port: 8084
+
+# PulseWatch Configuration
+pulse:
+  service-id: user-service
+  node-id: ${HOSTNAME:user-service-node-1}
+
+# Logging
+logging:
+  level:
+    com.example.userservice: DEBUG
+    com.pulsewatch: DEBUG
+    org.springframework.kafka: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

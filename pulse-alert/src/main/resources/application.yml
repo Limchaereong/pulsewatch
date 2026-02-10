@@ -1,0 +1,84 @@
+spring:
+  application:
+    name: pulse-alert
+  
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: pulse-alert-processor
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.pulsewatch.*"
+        spring.json.value.default.type: "com.pulsewatch.common.model.Incident"
+      auto-offset-reset: earliest
+  
+  # Redis Configuration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+  
+  # Elasticsearch Configuration
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 10s
+    socket-timeout: 30s
+  
+  # Mail Configuration
+  mail:
+    host: ${SMTP_HOST:smtp.gmail.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# Server Configuration
+server:
+  port: 8081
+
+# Alert Configuration
+alert:
+  slack:
+    webhook-url: ${SLACK_WEBHOOK_URL:}
+    enabled: ${SLACK_ENABLED:false}
+  
+  email:
+    enabled: ${EMAIL_ENABLED:false}
+    from: ${EMAIL_FROM:noreply@pulsewatch.com}
+    recipients:
+      critical: ${EMAIL_RECIPIENTS_CRITICAL:admin@company.com}
+      high: ${EMAIL_RECIPIENTS_HIGH:team@company.com}
+      medium: ${EMAIL_RECIPIENTS_MEDIUM:team@company.com}
+  
+  auto-action:
+    enabled: ${AUTO_ACTION_ENABLED:false}
+    kubernetes:
+      namespace: ${K8S_NAMESPACE:production}
+      config-path: ${K8S_CONFIG_PATH:~/.kube/config}
+  
+  # 중복 방지 설정
+  deduplication:
+    window-minutes: 5
+    max-alerts-per-service: 3
+
+# Logging
+logging:
+  level:
+    com.pulsewatch: DEBUG
+    org.springframework.kafka: INFO
+    org.apache.kafka: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

@@ -1,0 +1,76 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /
+
+spring:
+  application:
+    name: pulse-api
+  
+  # Elasticsearch 설정
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 5s
+    socket-timeout: 60s
+  
+  # Redis 설정
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: ${REDIS_PASSWORD:}
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 2
+          max-wait: -1ms
+  
+  # Cache 설정
+  cache:
+    type: redis
+    redis:
+      time-to-live: 60000  # 60초
+      cache-null-values: false
+  
+  # Jackson 설정
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+# Logging 설정
+logging:
+  level:
+    root: INFO
+    com.pulsewatch: DEBUG
+    org.springframework.data.elasticsearch: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
+# API 설정
+api:
+  cors:
+    allowed-origins: http://localhost:3000,http://localhost:3001
+    allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+    allowed-headers: "*"
+    allow-credentials: true
+  
+  # 페이징 기본값
+  pagination:
+    default-page-size: 20
+    max-page-size: 100
+  
+  # 캐시 TTL (초)
+  cache:
+    incidents: 10
+    metrics: 60
+    dashboard: 30
+
+# WebSocket 설정
+websocket:
+  enabled: true
+  heartbeat-interval: 30000  # 30초
+  metrics-update-interval: 30000  # 30초
